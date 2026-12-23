@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "ollama": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "--add-host=host.docker.internal:host-gateway",
+        "-v", "REPLACE_WITH_PROJECTS_FOLDER:/workspace/projects",
+        "-v", "REPLACE_WITH_READONLY_FOLDER:/workspace/reference:ro",
+        "-v", "REPLACE_WITH_THIS_REPO_FOLDER:/app/src:ro",
+        "-e", "OLLAMA_URL=http://host.docker.internal:11434",
+        "-e", "PATH_MAP=REPLACE_WITH_PROJECTS_FOLDER=/workspace/projects;REPLACE_WITH_READONLY_FOLDER=/workspace/reference",
+        "-e", "NUM_CTX=16384",
+        "ollama-mcp"
+      ]
+    }
+  }
+}
