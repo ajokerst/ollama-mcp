@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2026-12-24
 
 - `write_file_from_model` no longer cuts off a Markdown file that begins with a
   code block.
