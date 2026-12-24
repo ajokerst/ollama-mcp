@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `write_file_from_model` no longer cuts off a Markdown file that begins with a
+  code block.
+
 ## 1.0.0 - 2026-12-23
 
 First public version.

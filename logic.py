@@ -542,6 +542,22 @@ def writable_target(cpath: str, path: str) -> str:
     return target
 
 
+def strip_outer_fence(content: str, target: str) -> str:
+    """Remove a code fence the model put around the whole file.
+
+    A Markdown file may simply begin with a code block, so there the fence is
+    removed only when it clearly wraps everything.
+    """
+    if not content.startswith("```"):
+        return content
+    first, _, rest = content.partition("\n")
+    if target.lower().endswith((".md", ".markdown")) and first.strip("` ").lower() not in ("md", "markdown"):
+        body = rest.rstrip()
+        if not body.endswith("```") or re.search(r"^```", body[:-3], re.M):
+            return content
+    return rest.rsplit("```", 1)[0]
+
+
 async def write_file_from_model(path: str, instructions: str, model: str | None = None,
                                 source_paths: list[str] | None = None,
                                 source_glob: str | None = None) -> str:
@@ -629,9 +645,7 @@ async def write_file_from_model(path: str, instructions: str, model: str | None 
         prompt += "\n\nOutput ONLY the file content, with no commentary and no code fences."
         job.progress = "writing"
         content = await chat(prompt, job.model, worker_system(), temperature=0.2)
-        if content.startswith("```"):
-            content = content.split("\n", 1)[1] if "\n" in content else ""
-            content = content.rsplit("```", 1)[0]
+        content = strip_outer_fence(content, target)
         if not content.strip():
             raise ValueError("The model returned no text, so no file was created.")
         if target.lower().endswith((".md", ".markdown")):

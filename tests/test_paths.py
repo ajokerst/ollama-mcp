@@ -160,3 +160,15 @@ def test_long_lines_are_split():
     assert max(len(body) for _, _, body in parts) <= 100
     assert sum(body.count("x") for _, _, body in parts) == 1000
     assert parts[0][:2] == (1, 1) and parts[-1][1] == 2
+
+
+@pytest.mark.parametrize("target,reply,expected", [
+    ("README.md", "```bash\npip install x\n```\n\nInstalls it.\n", None),
+    ("README.md", "```bash\na\n```\ntext\n```bash\nb\n```\n", None),
+    ("README.md", "```markdown\n# T\n```sh\na\n```\n```", "# T\n```sh\na\n```\n"),
+    ("README.md", "```\n# T\n```", "# T\n"),
+    ("run.py", "```python\nprint(1)\n```\nThis prints 1.", "print(1)\n"),
+    ("run.py", "print(1)\n", None),
+])
+def test_only_an_outer_fence_is_removed(target, reply, expected):
+    assert logic.strip_outer_fence(reply, target) == (reply if expected is None else expected)
